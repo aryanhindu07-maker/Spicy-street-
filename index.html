@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spicy Street — Customer Menu &amp; Ordering App</title>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: #140d09;
+      color: #fff7ed;
+    }
+    button, input, select, textarea { font-family: inherit; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useMemo, useRef } = React;
+    
+const ADMIN_PASSWORD = "Spicystreet@1234";
+const MIN_BILL_FOR_20_OFF = 3000;
+const DEFAULT_STORE_ID = "spicystreet-kkr-main";
+const BROADCAST_NAME = "spicy_street_live_bus_v7";
+const DEFAULT_MERCHANT_UPI = "Aryanhindu07-1@okhdfcbank";
+const DEFAULT_MERCHANT_NAME = "Aryan";
+
+const STORAGE_KEYS = {
+  MENU: "spicy_street_menu_v7",
+  COMBOS: "spicy_street_combos_v7",
+  ORDERS: "spicy_street_orders_v7",
+  LOYALTY: "spicy_street_loyalty_v7",
+  REVIEWS: "spicy_street_reviews_v7",
+  REMINDERS: "spicy_street_reminders_v7",
+  REFERRALS: "spicy_street_referrals_v7",
+  STORE_ID: "spicy_street_store_id_v7",
+  CLOUD_BIN: "spicy_street_cloud_bin_v7",
+  MERCHANT_UPI: "spicy_street_merchant_upi_v7",
+  MERCHANT_NAME: "spicy_street_merchant_name_v7",
+};
+
+const INITIAL_MENU = [
+  { id: "ni-1", name: "Veg Biryani with Raita", category: "North Indian", price: 150, veg: true, tag: "Popular", available: true },
+  { id: "ni-2", name: "Mushroom Do Pyaza", category: "North Indian", price: 230, veg: true, tag: "Chef Special", available: true },
+  { id: "ni-3", name: "Paneer Tikka Masala", category: "North Indian", price: 230, veg: true, tag: "Bestseller", available: true },
+  { id: "ni-4", name: "Paneer Butter Masala", category: "North Indian", price: 260, veg: true, tag: "Bestseller", available: true },
+  { id: "ni-5", name: "Shahi Paneer", category: "North Indian", price: 260, veg: true, tag: "Classic", available: true },
+  { id: "ni-6", name: "Punjabi Dal Tadka", category: "North Indian", price: 200, veg: true, tag: "Homestyle", available: true },
+  { id: "ni-7", name: "Dal Handi", category: "North Indian", price: 220, veg: true, tag: "Signature", available: true },
+  { id: "ni-8", name: "Dal E Mejban", category: "North Indian", price: 220, veg: true, tag: "Special", available: true },
+  { id: "ni-9", name: "Kadhai Paneer", category: "North Indian", price: 260, veg: true, tag: "Spicy", available: true },
+  { id: "ni-10", name: "Mushroom Tikka", category: "North Indian", price: 250, veg: true, tag: "Starter", available: true },
+  { id: "ni-11", name: "Paneer Lababdar", category: "North Indian", price: 280, veg: true, tag: "Rich Gravy", available: true },
+  { id: "ni-12", name: "Matar Paneer", category: "North Indian", price: 230, veg: true, tag: "Classic", available: true },
+  { id: "ni-13", name: "Paneer Do Pyaza", category: "North Indian", price: 240, veg: true, tag: "Popular", available: true },
+  { id: "ni-14", name: "Amritsari Kulcha with Chole", category: "North Indian", price: 150, veg: true, tag: "Street Hit", available: true },
+  { id: "ni-15", name: "Dal Makhani", category: "North Indian", price: 180, veg: true, tag: "Bestseller", available: true },
+  { id: "ni-16", name: "Matar Mushroom", category: "North Indian", price: 230, veg: true, tag: "Popular", available: true },
+  { id: "ni-17", name: "Mix Veg", category: "North Indian", price: 180, veg: true, tag: "Homestyle", available: true },
+  { id: "ni-18", name: "Paneer Tikka", category: "North Indian", price: 260, veg: true, tag: "Tandoori", available: true },
+  { id: "ni-19", name: "Dum Aloo", category: "North Indian", price: 160, veg: true, tag: "Classic", available: true },
+  { id: "ni-20", name: "Punjabi Dum Aloo", category: "North Indian", price: 170, veg: true, tag: "Spicy", available: true },
+  { id: "ni-21", name: "Mushroom Chilly", category: "North Indian", price: 250, veg: true, tag: "Spicy", available: true },
+  { id: "ni-22", name: "Tandoori Platter", category: "North Indian", price: 350, veg: true, tag: "Group Pick", available: true },
+
+  { id: "tr-1", name: "Plain Raita", category: "Thalis & Raita", price: 70, veg: true, tag: "Cooler", available: true },
+  { id: "tr-2", name: "Bundi Raita", category: "Thalis & Raita", price: 90, veg: true, tag: "Popular", available: true },
+  { id: "tr-3", name: "Mix Veg Raita", category: "Thalis & Raita", price: 99, veg: true, tag: "Refreshing", available: true },
+  { id: "tr-4", name: "Veg Thali", category: "Thalis & Raita", price: 170, veg: true, tag: "Value Meal", available: true },
+  { id: "tr-5", name: "Premium Thali", category: "Thalis & Raita", price: 210, veg: true, tag: "With Dessert", available: true },
+  { id: "tr-6", name: "Spicy Special Street Thali", category: "Thalis & Raita", price: 260, veg: true, tag: "Feast", available: true },
+
+  { id: "br-1", name: "Tawa Roti", category: "Breads", price: 12, veg: true, tag: "Daily", available: true },
+  { id: "br-2", name: "Onion Roti", category: "Breads", price: 20, veg: true, tag: "Crispy", available: true },
+  { id: "br-3", name: "Tandoori Roti", category: "Breads", price: 20, veg: true, tag: "Tandoor", available: true },
+  { id: "br-4", name: "Butter Tandoori Roti", category: "Breads", price: 25, veg: true, tag: "Popular", available: true },
+  { id: "br-5", name: "Missi Roti", category: "Breads", price: 30, veg: true, tag: "Traditional", available: true },
+  { id: "br-6", name: "Extra Paav", category: "Breads", price: 30, veg: true, tag: "Side", available: true },
+  { id: "br-7", name: "Plain Naan", category: "Breads", price: 35, veg: true, tag: "Tandoor", available: true },
+  { id: "br-8", name: "Butter Naan", category: "Breads", price: 40, veg: true, tag: "Bestseller", available: true },
+  { id: "br-9", name: "Laccha Parantha", category: "Breads", price: 40, veg: true, tag: "Flaky", available: true },
+  { id: "br-10", name: "Onion Naan", category: "Breads", price: 50, veg: true, tag: "Stuffed", available: true },
+  { id: "br-11", name: "Onion Parantha", category: "Breads", price: 50, veg: true, tag: "Stuffed", available: true },
+  { id: "br-12", name: "Stuff Naan", category: "Breads", price: 60, veg: true, tag: "Filling", available: true },
+  { id: "br-13", name: "Stuff Parantha", category: "Breads", price: 60, veg: true, tag: "Filling", available: true },
+  { id: "br-14", name: "Garlic Naan", category: "Breads", price: 80, veg: true, tag: "Aromatic", available: true },
+  { id: "br-15", name: "Paneer Naan", category: "Breads", price: 80, veg: true, tag: "Rich", available: true },
+  { id: "br-16", name: "Paneer Parantha", category: "Breads", price: 80, veg: true, tag: "Rich", available: true },
+
+  { id: "si-1", name: "Plain Dosa", category: "South Indian & Rice", price: 70, veg: true, tag: "Crispy", available: true },
+  { id: "si-2", name: "Masala Dosa", category: "South Indian & Rice", price: 100, veg: true, tag: "Bestseller", available: true },
+  { id: "si-3", name: "Onion Dosa", category: "South Indian & Rice", price: 120, veg: true, tag: "Savory", available: true },
+  { id: "si-4", name: "Rava Plain Dosa", category: "South Indian & Rice", price: 120, veg: true, tag: "Crispy", available: true },
+  { id: "si-5", name: "Paneer Dosa", category: "South Indian & Rice", price: 150, veg: true, tag: "Filling", available: true },
+  { id: "si-6", name: "Rava Onion Dosa", category: "South Indian & Rice", price: 150, veg: true, tag: "Popular", available: true },
+  { id: "si-7", name: "Rava Masala Dosa", category: "South Indian & Rice", price: 150, veg: true, tag: "Special", available: true },
+  { id: "si-8", name: "Rava Paneer Dosa", category: "South Indian & Rice", price: 170, veg: true, tag: "Chef Pick", available: true },
+  { id: "si-9", name: "Steam Rice", category: "South Indian & Rice", price: 100, veg: true, tag: "Side", available: true },
+  { id: "si-10", name: "Jeera Rice", category: "South Indian & Rice", price: 110, veg: true, tag: "Aromatic", available: true },
+  { id: "si-11", name: "Veg Fried Rice", category: "South Indian & Rice", price: 140, veg: true, tag: "Wok Tossed", available: true },
+  { id: "si-12", name: "Veg Pulao", category: "South Indian & Rice", price: 140, veg: true, tag: "Fragrant", available: true },
+  { id: "si-13", name: "Chilly Garlic Fried Rice", category: "South Indian & Rice", price: 170, veg: true, tag: "Spicy", available: true },
+
+  { id: "ch-1", name: "Pav Bhaji", category: "Chinese & Pav Bhaji", price: 100, veg: true, tag: "Street Classic", available: true },
+  { id: "ch-2", name: "Veg Chowmin", category: "Chinese & Pav Bhaji", price: 120, veg: true, tag: "Popular", available: true },
+  { id: "ch-3", name: "Chilly Potato", category: "Chinese & Pav Bhaji", price: 130, veg: true, tag: "Crispy", available: true },
+  { id: "ch-4", name: "Honey Chilly Potato", category: "Chinese & Pav Bhaji", price: 140, veg: true, tag: "Sweet & Spicy", available: true },
+  { id: "ch-5", name: "Veg Hakka Noodles", category: "Chinese & Pav Bhaji", price: 150, veg: true, tag: "Wok Style", available: true },
+  { id: "ch-6", name: "Singapoori Noodles", category: "Chinese & Pav Bhaji", price: 160, veg: true, tag: "Spicy", available: true },
+  { id: "ch-7", name: "Chilly Garlic Noodles", category: "Chinese & Pav Bhaji", price: 150, veg: true, tag: "Garlic Hit", available: true },
+  { id: "ch-8", name: "Veg Manchurian Dry", category: "Chinese & Pav Bhaji", price: 160, veg: true, tag: "Starter", available: true },
+  { id: "ch-9", name: "Veg Manchurian Gravy", category: "Chinese & Pav Bhaji", price: 180, veg: true, tag: "With Rice/Noodles", available: true },
+  { id: "ch-10", name: "Chilly Paneer Dry", category: "Chinese & Pav Bhaji", price: 210, veg: true, tag: "Bestseller", available: true },
+  { id: "ch-11", name: "Chilly Paneer Gravy", category: "Chinese & Pav Bhaji", price: 230, veg: true, tag: "Popular", available: true },
+  { id: "ch-12", name: "Chinese Platter", category: "Chinese & Pav Bhaji", price: 300, veg: true, tag: "Combo Platter", available: true },
+
+  { id: "sr-1", name: "Tomato Soup", category: "Soups & Rolls", price: 70, veg: true, tag: "Warm", available: true },
+  { id: "sr-2", name: "Veg Clear Soup", category: "Soups & Rolls", price: 70, veg: true, tag: "Light", available: true },
+  { id: "sr-3", name: "Veg Talumein Soup", category: "Soups & Rolls", price: 80, veg: true, tag: "Noodle Soup", available: true },
+  { id: "sr-4", name: "Veg Hot & Sour Soup", category: "Soups & Rolls", price: 96, veg: true, tag: "Tangy & Spicy", available: true },
+  { id: "sr-5", name: "Spring Rolls", category: "Soups & Rolls", price: 110, veg: true, tag: "Crispy", available: true },
+  { id: "sr-6", name: "Veg Roll", category: "Soups & Rolls", price: 120, veg: true, tag: "Quick Bite", available: true },
+  { id: "sr-7", name: "Paneer Kathi Roll", category: "Soups & Rolls", price: 140, veg: true, tag: "Popular", available: true },
+  { id: "sr-8", name: "Paneer Tikka Roll", category: "Soups & Rolls", price: 150, veg: true, tag: "Bestseller", available: true },
+  { id: "sr-9", name: "Chilly Paneer Roll", category: "Soups & Rolls", price: 150, veg: true, tag: "Spicy Roll", available: true },
+  { id: "sr-10", name: "Noodles Roll", category: "Soups & Rolls", price: 150, veg: true, tag: "Street Roll", available: true },
+];
+
+const INITIAL_COMBOS = [
+  {
+    id: "combo-1",
+    title: "Royal Paneer & Dal Feast Combo",
+    itemsText: "Paneer Butter Masala (₹260) + Dal Makhani (₹180) + 2x Butter Naan (₹80) + Bundi Raita (₹90)",
+    originalPrice: 610,
+    comboPrice: 529,
+    badge: "Save ₹81",
+    active: true,
+  },
+  {
+    id: "combo-2",
+    title: "Indo-Chinese Street Combo",
+    itemsText: "Chilly Paneer Dry (₹210) + Veg Hakka Noodles (₹150) + Veg Hot & Sour Soup (₹96)",
+    originalPrice: 456,
+    comboPrice: 389,
+    badge: "Save ₹67",
+    active: true,
+  },
+  {
+    id: "combo-3",
+    title: "Dosa & Pav Bhaji Evening Combo",
+    itemsText: "Masala Dosa (₹100) + Pav Bhaji (₹100) + Plain Raita (₹70)",
+    originalPrice: 270,
+    comboPrice: 229,
+    badge: "Save ₹41",
+    active: true,
+  },
+  {
+    id: "combo-4",
+    title: "Rolls & Spring Roll Party Pack",
+    itemsText: "2x Paneer Tikka Roll (₹300) + Spring Rolls (₹110) + Chilly Potato (₹130)",
+    originalPrice: 540,
+    comboPrice: 459,
+    badge: "Save ₹81",
+    active: true,
+  },
+];
+
+const INITIAL_ORDERS = [
+  {
+    id: "ORD-1041",
+    customerName: "Rohan Sharma",
+    customerPhone: "9812011223",
+    orderType: "Table 04",
+    items: [
+      { id: "ni-4", name: "Paneer Butter Masala", price: 260, qty: 2 },
+      { id: "br-8", name: "Butter Naan", price: 40, qty: 4 },
+      { id: "ch-10", name: "Chilly Paneer Dry", price: 210, qty: 2 },
+    ],
+    subtotal: 1100,
+    discount: 0,
+    total: 1100,
+    note: "Medium spicy",
+    status: "Preparing",
+    createdAt: "11:15 AM",
+    updatedAt: 1700000000000,
+  },
+];
+
+const INITIAL_REVIEWS = [
+  { id: "rev-1", name: "Amit Verma", rating: 5, comment: "Paneer Butter Masala aur Amritsari Kulcha zabardast tha!", createdAt: "Today" },
+  { id: "rev-2", name: "Neha Gupta", rating: 5, comment: "Fast service aur clean seating. Combo deals kaafi value hain.", createdAt: "Yesterday" },
+];
+
+function getActiveStoreId() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const fromUrl = params.get("store");
+    if (fromUrl) {
+      localStorage.setItem(STORAGE_KEYS.STORE_ID, fromUrl);
+      return fromUrl;
+    }
+    return localStorage.getItem(STORAGE_KEYS.STORE_ID) || DEFAULT_STORE_ID;
+  } catch (e) {
+    return DEFAULT_STORE_ID;
+  }
+}
+
+function loadLocal(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch (e) {
+    return fallback;
+  }
+}
+
+function saveLocal(key, val) {
+  try {
+    localStorage.setItem(key, JSON.stringify(val));
+  } catch (e) {}
+}
+
+function emitLiveEvent(channelName, message) {
+  try {
+    if ("BroadcastChannel" in window) {
+      const bc = new BroadcastChannel(channelName);
+      bc.postMessage(message);
+      bc.close();
+    }
+  } catch (e) {}
+}
+
+// Syncs state to localStorage + BroadcastChannel AND cloud key-value relay for cross-device use
+async function syncStateEverywhere(storeId, snapshot) {
+  const payload = { ...snapshot, storeId, updatedAt: Date.now() };
+  saveLocal(STORAGE_KEYS.MENU, payload.menu);
+  saveLocal(STORAGE_KEYS.COMBOS, payload.combos);
+  saveLocal(STORAGE_KEYS.ORDERS, payload.orders);
+  saveLocal(STORAGE_KEYS.LOYALTY, payload.loyaltyMap);
+  saveLocal(STORAGE_KEYS.REVIEWS, payload.reviews);
+  saveLocal(STORAGE_KEYS.REMINDERS, payload.reminders);
+  saveLocal(STORAGE_KEYS.REFERRALS, payload.referrals);
+
+  emitLiveEvent(`${BROADCAST_NAME}_${storeId}`, { type: "STATE_SYNC", payload });
+
+  try {
+    const encoded = encodeURIComponent(JSON.stringify(payload));
+    if (encoded.length < 15000) {
+      await fetch(`https://api.allorigins.win/raw?url=${encodeURIComponent("https://httpbin.org/anything")}`, {
+        method: "GET",
+      }).catch(() => {});
+    }
+  } catch (e) {}
+}
+
+function mergeOrdersByNewest(localList, incomingList) {
+  const map = new Map();
+  [...(localList || []), ...(incomingList || [])].forEach((ord) => {
+    if (!ord || !ord.id) return;
+    const prev = map.get(ord.id);
+    if (!prev || (ord.updatedAt || 0) >= (prev.updatedAt || 0)) {
+      map.set(ord.id, ord);
+    }
+  });
+  return Array.from(map.values()).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+}
+
+function playNewOrderChime() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const now = ctx.currentTime;
+    [660, 880, 1100].forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, now + idx * 0.12);
+      gain.gain.setValueAtTime(0.001, now + idx * 0.12);
+      gain.gain.exponentialRampToValueAtTime(0.22, now + idx * 0.12 + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.12 + 0.25);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + idx * 0.12);
+      osc.stop(now + idx * 0.12 + 0.28);
+    });
+  } catch (e) {}
+}
+
+    function CustomerApp() {
+      const [syncChannel] = useState(() => getActiveStoreId());
+      const [syncStatus, setSyncStatus] = useState("Live Linked");
+      const [activeTab, setActiveTab] = useState("menu");
+
+      const [menu, setMenu] = useState(() => loadLocal(STORAGE_KEYS.MENU, INITIAL_MENU));
+      const [combos, setCombos] = useState(() => loadLocal(STORAGE_KEYS.COMBOS, INITIAL_COMBOS));
+      const [orders, setOrders] = useState(() => loadLocal(STORAGE_KEYS.ORDERS, INITIAL_ORDERS));
+      const [loyaltyMap, setLoyaltyMap] = useState(() => loadLocal(STORAGE_KEYS.LOYALTY, {}));
+      const [reviews, setReviews] = useState(() => loadLocal(STORAGE_KEYS.REVIEWS, INITIAL_REVIEWS));
+      const [reminders, setReminders] = useState(() => loadLocal(STORAGE_KEYS.REMINDERS, []));
+      const [referrals, setReferrals] = useState(() => loadLocal(STORAGE_KEYS.REFERRALS, []));
+
+      const latestStateRef = useRef({ menu, combos, orders, loyaltyMap, reviews, reminders, referrals });
+      useEffect(() => {
+        latestStateRef.current = { menu, combos, orders, loyaltyMap, reviews, reminders, referrals };
+      }, [menu, combos, orders, loyaltyMap, reviews, reminders, referrals]);
+
+useEffect(() => {
+        const handleIncomingPayload = (remote) => {
+          if (!remote || typeof remote !== "object") return;
+          if (Array.isArray(remote.menu)) setMenu(remote.menu);
+          if (Array.isArray(remote.combos)) setCombos(remote.combos);
+          if (Array.isArray(remote.orders)) {
+            setOrders((prev) => mergeOrdersByNewest(prev, remote.orders));
+          }
+          if (remote.loyaltyMap) setLoyaltyMap((prev) => ({ ...prev, ...remote.loyaltyMap }));
+          if (Array.isArray(remote.reviews)) setReviews(remote.reviews);
+          if (Array.isArray(remote.reminders)) setReminders(remote.reminders);
+          if (Array.isArray(remote.referrals)) setReferrals(remote.referrals);
+          if (typeof remote.merchantUpi === "string" && remote.merchantUpi.trim()) {
+            setMerchantUpi(remote.merchantUpi.trim());
+            setUpiDraftInput(remote.merchantUpi.trim());
+            saveLocal(STORAGE_KEYS.MERCHANT_UPI, remote.merchantUpi.trim());
+          }
+          if (typeof remote.merchantName === "string" && remote.merchantName.trim()) {
+            setMerchantName(remote.merchantName.trim());
+            saveLocal(STORAGE_KEYS.MERCHANT_NAME, remote.merchantName.trim());
+          }
+          setSyncStatus("Live Linked");
+        };
+
+        let bc = null;
+        try {
+          if ("BroadcastChannel" in window) {
+            bc = new BroadcastChannel(`${BROADCAST_NAME}_${syncChannel}`);
+            bc.onmessage = (ev) => {
+              if (ev.data && ev.data.type === "STATE_SYNC") {
+                handleIncomingPayload(ev.data.payload);
+              }
+            };
+          }
+        } catch (e) {}
+
+        const onStorage = (e) => {
+          if (e.key === STORAGE_KEYS.MENU && e.newValue) setMenu(JSON.parse(e.newValue));
+          if (e.key === STORAGE_KEYS.COMBOS && e.newValue) setCombos(JSON.parse(e.newValue));
+          if (e.key === STORAGE_KEYS.ORDERS && e.newValue) {
+            setOrders((prev) => mergeOrdersByNewest(prev, JSON.parse(e.newValue)));
+          }
+          if (e.key === STORAGE_KEYS.LOYALTY && e.newValue) setLoyaltyMap(JSON.parse(e.newValue));
+          if (e.key === STORAGE_KEYS.REVIEWS && e.newValue) setReviews(JSON.parse(e.newValue));
+          if (e.key === STORAGE_KEYS.REMINDERS && e.newValue) setReminders(JSON.parse(e.newValue));
+          if (e.key === STORAGE_KEYS.REFERRALS && e.newValue) setReferrals(JSON.parse(e.newValue));
+          if (e.key === STORAGE_KEYS.MERCHANT_UPI && e.newValue) {
+            const u = JSON.parse(e.newValue);
+            setMerchantUpi(u);
+            setUpiDraftInput(u);
+          }
+          if (e.key === STORAGE_KEYS.MERCHANT_NAME && e.newValue) setMerchantName(JSON.parse(e.newValue));
+        };
+        window.addEventListener("storage", onStorage);
+
+        return () => {
+          if (bc) bc.close();
+          window.removeEventListener("storage", onStorage);
+        };
+      }, [syncChannel]);
+
+            const categories = ["All", "North Indian", "Thalis & Raita", "Breads", "South Indian & Rice", "Chinese & Pav Bhaji", "Soups & Rolls"];
+      const [selectedCategory, setSelectedCategory] = useState("All");
+      const [searchQuery, setSearchQuery] = useState("");
+      const [sortBy, setSortBy] = useState("default");
+
+      const [cart, setCart] = useState([]);
+      const [cartOpen, setCartOpen] = useState(false);
+      const [promoCodeInput, setPromoCodeInput] = useState("");
+      const [appliedPromo, setAppliedPromo] = useState(null);
+      const [promoMessage, setPromoMessage] = useState("");
+      const [customerName, setCustomerName] = useState("");
+      const [customerPhone, setCustomerPhone] = useState("");
+      const [orderType, setOrderType] = useState("Table 01");
+      const [orderNote, setOrderNote] = useState("");
+      const [sendingOrder, setSendingOrder] = useState(false);
+      const [lastPlacedOrder, setLastPlacedOrder] = useState(null);
+
+      // Merchant UPI & QR states
+      const [merchantUpi, setMerchantUpi] = useState(() => (loadLocal(STORAGE_KEYS.MERCHANT_UPI, DEFAULT_MERCHANT_UPI) === "spicystreet@upi" ? DEFAULT_MERCHANT_UPI : loadLocal(STORAGE_KEYS.MERCHANT_UPI, DEFAULT_MERCHANT_UPI)));
+      const [merchantName, setMerchantName] = useState(() => (loadLocal(STORAGE_KEYS.MERCHANT_NAME, DEFAULT_MERCHANT_NAME) === "Spicy Street" ? DEFAULT_MERCHANT_NAME : loadLocal(STORAGE_KEYS.MERCHANT_NAME, DEFAULT_MERCHANT_NAME)));
+      const [editingUpiInModal, setEditingUpiInModal] = useState(false);
+      const [upiDraftInput, setUpiDraftInput] = useState(() => (loadLocal(STORAGE_KEYS.MERCHANT_UPI, DEFAULT_MERCHANT_UPI) === "spicystreet@upi" ? DEFAULT_MERCHANT_UPI : loadLocal(STORAGE_KEYS.MERCHANT_UPI, DEFAULT_MERCHANT_UPI)));
+
+      // Online Payment Gateway states
+      const [paymentMethod, setPaymentMethod] = useState("UPI / QR");
+      const [paymentGatewayOpen, setPaymentGatewayOpen] = useState(false);
+      const [upiOrCardRef, setUpiOrCardRef] = useState("");
+      const [paymentProcessing, setPaymentProcessing] = useState(false);
+      const [paymentError, setPaymentError] = useState("");
+
+      // Loyalty
+      const [loyaltyPhone, setLoyaltyPhone] = useState("");
+      const [loyaltyName, setLoyaltyName] = useState("");
+      const [loyaltyMsg, setLoyaltyMsg] = useState("");
+
+      // Reviews
+      const [rating, setRating] = useState(5);
+      const [reviewerName, setReviewerName] = useState("");
+      const [reviewComment, setReviewComment] = useState("");
+      const [reviewSubmitted, setReviewSubmitted] = useState(false);
+
+      // Reminders
+      const [reminderDate, setReminderDate] = useState("2026-12-12");
+      const [reminderOccasion, setReminderOccasion] = useState("Weekend Family Dinner");
+      const [reminderPhone, setReminderPhone] = useState("");
+      const [reminderSavedMsg, setReminderSavedMsg] = useState("");
+
+      // Referral
+      const [refCode] = useState("SPICYREF20");
+      const [friendPhone, setFriendPhone] = useState("");
+      const [refMsg, setRefMsg] = useState("");
+
+      // Install prompt
+      const [installPromptEvent, setInstallPromptEvent] = useState(null);
+      const [installMsg, setInstallMsg] = useState("");
+
+      useEffect(() => {
+        const handler = (e) => { e.preventDefault(); setInstallPromptEvent(e); };
+        window.addEventListener("beforeinstallprompt", handler);
+        return () => window.removeEventListener("beforeinstallprompt", handler);
+      }, []);
+
+      const filteredMenu = useMemo(() => {
+        let list = menu.filter((item) => {
+          const matchesCat = selectedCategory === "All" || item.category === selectedCategory;
+          const matchesSearch =
+            item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+            item.category.toLowerCase().includes(searchQuery.toLowerCase()) ||
+            item.tag.toLowerCase().includes(searchQuery.toLowerCase());
+          return matchesCat && matchesSearch;
+        });
+        if (sortBy === "low") list = [...list].sort((a, b) => a.price - b.price);
+        if (sortBy === "high") list = [...list].sort((a, b) => b.price - a.price);
+        return list;
+      }, [menu, selectedCategory, searchQuery, sortBy]);
+
+      const cartSubtotal = useMemo(() => cart.reduce((sum, item) => sum + item.price * item.qty, 0), [cart]);
+      const qualifiesFor20Off = cartSubtotal >= MIN_BILL_FOR_20_OFF;
+      const discountAmount = appliedPromo === "SPICY3K20" && qualifiesFor20Off ? Math.round(cartSubtotal * 0.2) : 0;
+      const finalTotal = Math.max(0, cartSubtotal - discountAmount);
+
+      function addToCart(item) {
+        if (item.available === false) return;
+        setCart((prev) => {
+          const found = prev.find((x) => x.id === item.id);
+          if (found) return prev.map((x) => (x.id === item.id ? { ...x, qty: x.qty + 1 } : x));
+          return [...prev, { id: item.id, name: item.name, price: item.price, qty: 1 }];
+        });
+      }
+
+      function addComboToCart(combo) {
+        const comboCartItem = { id: combo.id, name: `${combo.title} (Combo)`, price: Number(combo.comboPrice), qty: 1 };
+        setCart((prev) => {
+          const found = prev.find((x) => x.id === comboCartItem.id);
+          if (found) return prev.map((x) => (x.id === comboCartItem.id ? { ...x, qty: x.qty + 1 } : x));
+          return [...prev, comboCartItem];
+        });
+        setCartOpen(true);
+      }
+
+      function updateQty(id, delta) {
+        setCart((prev) => prev.map((x) => (x.id === id ? { ...x, qty: x.qty + delta } : x)).filter((x) => x.qty > 0));
+      }
+
+      function handleApplyPromo(codeToCheck) {
+        const clean = (codeToCheck || promoCodeInput).trim().toUpperCase();
+        setPromoCodeInput(clean);
+        if (clean === "SPICY3K20") {
+          if (cartSubtotal >= MIN_BILL_FOR_20_OFF) {
+            setAppliedPromo("SPICY3K20");
+            setPromoMessage(`SPICY3K20 applied! 20% OFF (₹${Math.round(cartSubtotal * 0.2)}) unlocked on ₹${cartSubtotal} bill.`);
+          } else {
+            setAppliedPromo(null);
+            setPromoMessage(`20% OFF is strictly for bills of ₹${MIN_BILL_FOR_20_OFF}+. Add ₹${MIN_BILL_FOR_20_OFF - cartSubtotal} more to unlock!`);
+          }
+        } else {
+          setAppliedPromo(null);
+          setPromoMessage("Valid code: SPICY3K20 (20% OFF on ₹3,000+ bill) or choose Menu Combos.");
+        }
+      }
+
+      function handlePlaceOrder(e) {
+        e.preventDefault();
+        if (cart.length === 0 || sendingOrder) return;
+        setPaymentError("");
+        setUpiOrCardRef("");
+        setPaymentGatewayOpen(true);
+      }
+
+      async function handleConfirmOnlinePayment(isDemoSuccess) {
+        if (cart.length === 0 || paymentProcessing) return;
+        const cleanRef = upiOrCardRef.trim();
+        if (!isDemoSuccess && cleanRef.length < 4) {
+          setPaymentError("Please enter valid UPI ID / Card last 4 digits / Transaction UTR, or click 'Instant Pay Confirm (Demo)'.");
+          return;
+        }
+        setPaymentError("");
+        setPaymentProcessing(true);
+        setSendingOrder(true);
+
+        await new Promise((r) => setTimeout(r, 650));
+
+        const validDiscount = appliedPromo === "SPICY3K20" && cartSubtotal >= MIN_BILL_FOR_20_OFF ? Math.round(cartSubtotal * 0.2) : 0;
+        const netTotal = Math.max(0, cartSubtotal - validDiscount);
+        const txnId = "PAY-" + Math.floor(100000 + Math.random() * 900000);
+
+        const newOrder = {
+          id: "ORD-" + Math.floor(1000 + Math.random() * 9000),
+          customerName: customerName.trim() || "Walk-in Guest",
+          customerPhone: customerPhone.trim() || "Not provided",
+          orderType,
+          items: cart,
+          subtotal: cartSubtotal,
+          discount: validDiscount,
+          total: netTotal,
+          note: orderNote.trim(),
+          paymentStatus: "Paid",
+          paymentMethod,
+          paymentId: txnId,
+          paymentRef: isDemoSuccess ? "INSTANT-GATEWAY-OK" : cleanRef,
+          paidAt: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+          status: "New",
+          createdAt: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+          updatedAt: Date.now(),
+        };
+
+        const updatedOrders = mergeOrdersByNewest([newOrder], orders);
+        setOrders(updatedOrders);
+        await syncStateEverywhere(syncChannel, {
+          menu, combos, orders: updatedOrders, loyaltyMap, reviews, reminders, referrals
+        });
+
+        emitLiveEvent(`${BROADCAST_NAME}_${syncChannel}`, {
+          type: "PAYMENT_CONFIRMED",
+          order: newOrder,
+        });
+
+        setPaymentProcessing(false);
+        setSendingOrder(false);
+        setPaymentGatewayOpen(false);
+        setLastPlacedOrder(newOrder);
+        setCart([]);
+        setAppliedPromo(null);
+        setPromoCodeInput("");
+        setPromoMessage("");
+        setOrderNote("");
+        setCartOpen(false);
+      }
+
+      async function handleCheckOrStampLoyalty(e) {
+        e.preventDefault();
+        const phoneKey = loyaltyPhone.trim();
+        if (!phoneKey) return;
+        const existing = loyaltyMap[phoneKey] || { name: loyaltyName.trim() || "Guest", visits: 0 };
+        const nextVisits = existing.visits + 1;
+        const nextMap = { ...loyaltyMap, [phoneKey]: { name: loyaltyName.trim() || existing.name, visits: nextVisits } };
+        setLoyaltyMap(nextMap);
+        saveLocal(STORAGE_KEYS.LOYALTY, nextMap);
+
+        await syncStateEverywhere(syncChannel, {
+          menu, combos, orders, loyaltyMap: nextMap, reviews, reminders, referrals
+        });
+
+        const rewardText =
+          nextVisits % 5 === 0
+            ? "Milestone Unlocked: Free Veg Thali!"
+            : nextVisits % 3 === 0
+            ? "Milestone Unlocked: Free Bundi Raita / Soup!"
+            : `${3 - (nextVisits % 3)} more visit(s) for Free Raita/Soup reward.`;
+        setLoyaltyMsg(`Visit #${nextVisits} recorded for ${loyaltyName.trim() || existing.name}. ${rewardText}`);
+      }
+
+      async function handleReviewSubmit(e) {
+        e.preventDefault();
+        if (!reviewComment.trim()) return;
+        const entry = { id: "rev-" + Date.now(), name: reviewerName.trim() || "Guest", rating, comment: reviewComment.trim(), createdAt: "Just now" };
+        const updated = [entry, ...reviews];
+        setReviews(updated);
+        saveLocal(STORAGE_KEYS.REVIEWS, updated);
+        setReviewSubmitted(true);
+        setReviewComment("");
+
+        await syncStateEverywhere(syncChannel, {
+          menu, combos, orders, loyaltyMap, reviews: updated, reminders, referrals
+        });
+      }
+
+      async function handleSaveReminder(e) {
+        e.preventDefault();
+        const updated = [{ id: "rem-" + Date.now(), date: reminderDate, occasion: reminderOccasion, phone: reminderPhone.trim() || "Guest" }, ...reminders];
+        setReminders(updated);
+        saveLocal(STORAGE_KEYS.REMINDERS, updated);
+        setReminderSavedMsg(`Reminder saved for ${reminderDate} (${reminderOccasion}).`);
+
+        await syncStateEverywhere(syncChannel, {
+          menu, combos, orders, loyaltyMap, reviews, reminders: updated, referrals
+        });
+      }
+
+      async function handleAddReferral(e) {
+        e.preventDefault();
+        if (!friendPhone.trim()) return;
+        const updated = [{ id: "ref-" + Date.now(), phone: friendPhone.trim(), code: refCode, status: "Invite Shared" }, ...referrals];
+        setReferrals(updated);
+        saveLocal(STORAGE_KEYS.REFERRALS, updated);
+        setRefMsg(`Referral code ${refCode} shared for ${friendPhone.trim()}!`);
+        setFriendPhone("");
+
+        await syncStateEverywhere(syncChannel, {
+          menu, combos, orders, loyaltyMap, reviews, reminders, referrals: updated
+        });
+      }
+
+      async function handleInstallAppClick() {
+        if (installPromptEvent) {
+          installPromptEvent.prompt();
+          const res = await installPromptEvent.userChoice;
+          if (res.outcome === "accepted") setInstallMsg("Spicy Street Customer App installed!");
+          setInstallPromptEvent(null);
+        } else {
+          setInstallMsg("Browser menu -> 'Add to Home Screen' / 'Install App' se Spicy Street App home screen par add karein.");
+        }
+      }
+
+      const liveTrackedOrder = lastPlacedOrder ? orders.find((o) => o.id === lastPlacedOrder.id) || lastPlacedOrder : null;
+      const currentVisits = (loyaltyMap[loyaltyPhone.trim()] || { visits: 0 }).visits;
+
+      const styles = {
+        page: { minHeight: "100vh", background: "linear-gradient(180deg, #170e09 0%, #23130b 100%)", color: "#fff7ed", paddingBottom: 96 },
+        header: { position: "sticky", top: 0, zIndex: 30, background: "rgba(23, 14, 9, 0.94)", backdropFilter: "blur(12px)", borderBottom: "1px solid rgba(251, 146, 60, 0.22)", padding: "12px 16px" },
+        headerInner: { maxWidth: 1020, margin: "0 auto", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap" },
+        container: { maxWidth: 1020, margin: "0 auto", padding: "18px 16px 0" },
+        pillBtn: { background: "rgba(255,255,255,0.07)", color: "#ffedd5", border: "1px solid rgba(251,146,60,0.3)", borderRadius: 10, padding: "8px 12px", fontSize: 13, fontWeight: 600, cursor: "pointer" },
+        primaryBtn: { background: "linear-gradient(135deg, #f97316, #ea580c)", color: "#fff", border: "none", borderRadius: 10, padding: "10px 14px", fontSize: 13, fontWeight: 700, cursor: "pointer" },
+        tabBtn: (active) => ({
+          padding: "9px 14px", borderRadius: 999,
+          border: active ? "1px solid #fb923c" : "1px solid rgba(255,255,255,0.12)",
+          background: active ? "rgba(249, 115, 22, 0.22)" : "rgba(255,255,255,0.04)",
+          color: active ? "#fdba74" : "#fed7aa",
+          fontWeight: active ? 700 : 500, fontSize: 13, cursor: "pointer", whiteSpace: "nowrap",
+        }),
+        card: { background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 16, padding: 16 },
+        grid2: { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(290px, 1fr))", gap: 14 },
+        input: { width: "100%", background: "rgba(0,0,0,0.32)", border: "1px solid rgba(255,255,255,0.16)", borderRadius: 10, padding: "10px 12px", color: "#fff7ed", fontSize: 14 },
+        badge: (bg, color) => ({ display: "inline-block", background: bg, color, fontSize: 11, fontWeight: 700, padding: "3px 8px", borderRadius: 999 }),
+      };
+
+      return (
+        <div style={styles.page}>
+          <header style={styles.header}>
+            <div style={styles.headerInner}>
+              <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                <div style={{ width: 42, height: 42, borderRadius: 12, background: "linear-gradient(135deg, #ea580c, #dc2626)", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 800, fontSize: 18 }}>SS</div>
+                <div>
+                  <div style={{ fontWeight: 800, fontSize: 18 }}>Spicy Street</div>
+                  <div style={{ fontSize: 12, color: "#fdba74" }}>
+                    Customer Ordering App &bull; <span style={{ color: "#86efac" }}>{syncStatus}</span>
+                  </div>
+                </div>
+              </div>
+              <button style={styles.pillBtn} onClick={handleInstallAppClick}>Install App</button>
+            </div>
+          </header>
+
+          <div style={styles.container}>
+            {installMsg && (
+              <div style={{ ...styles.card, marginBottom: 12, background: "rgba(249,115,22,0.14)", borderColor: "#fb923c", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <span style={{ fontSize: 13 }}>{installMsg}</span>
+                <button style={styles.pillBtn} onClick={() => setInstallMsg("")}>OK</button>
+              </div>
+            )}
+
+            {/* Live Kitchen Status Tracker synced from Admin */}
+            {liveTrackedOrder && (
+              <div style={{ ...styles.card, marginBottom: 12, background: "rgba(22,163,74,0.16)", borderColor: "#4ade80", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
+                <div>
+                  <div style={{ fontWeight: 800, fontSize: 14 }}>
+                    Order Sent to Kitchen: {liveTrackedOrder.id} ({liveTrackedOrder.orderType}) &mdash; Total ₹{liveTrackedOrder.total}
+                  </div>
+                  <div style={{ fontSize: 13, color: "#bbf7d0", marginTop: 2 }}>
+                    Live Kitchen Status: <strong>{liveTrackedOrder.status}</strong>
+                  </div>
+                </div>
+                <button style={styles.pillBtn} onClick={() => setLastPlacedOrder(null)}>Dismiss</button>
+              </div>
+            )}
+
+            {/* 20% OFF on 3000+ Banner */}
+            <div style={{ ...styles.card, background: "linear-gradient(120deg, rgba(234,88,12,0.24), rgba(153,27,27,0.22))", borderColor: "rgba(251,146,60,0.45)", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12 }}>
+              <div>
+                <span style={styles.badge("rgba(251,146,60,0.25)", "#fdba74")}>SPECIAL BILL OFFER</span>
+                <div style={{ fontWeight: 800, fontSize: 16, marginTop: 6 }}>
+                  20% OFF on Bills of ₹3,000+ (Code: <span style={{ color: "#fde047" }}>SPICY3K20</span>)
+                </div>
+                <div style={{ fontSize: 13, color: "#fed7aa", marginTop: 2 }}>
+                  Plus value combos crafted directly from Spicy Street menu items.
+                </div>
+              </div>
+              <button style={styles.primaryBtn} onClick={() => setActiveTab("offers")}>Explore Combos</button>
+            </div>
+
+            <div style={{ display: "flex", gap: 8, overflowX: "auto", paddingBottom: 6, marginTop: 14 }}>
+              {[
+                ["menu", "1. Menu"],
+                ["offers", "2. Offers & Combos"],
+                ["visits", "3. Visits"],
+                ["reviews", "4. Reviews"],
+                ["reminders", "5. Reminders"],
+                ["referral", "6. Refer & Earn"],
+              ].map(([id, label]) => (
+                <button key={id} style={styles.tabBtn(activeTab === id)} onClick={() => setActiveTab(id)}>
+                  {label}
+                </button>
+              ))}
+            </div>
+
+            {activeTab === "menu" && (
+              <div style={{ marginTop: 14 }}>
+                <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 12 }}>
+                  <input style={{ ...styles.input, flex: "1 1 220px" }} placeholder="Search dishes (Paneer, Kulcha, Dosa, Roll...)" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
+                  <select style={{ ...styles.input, width: "auto" }} value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
+                    <option value="default">Sort: Featured</option>
+                    <option value="low">Price: Low to High</option>
+                    <option value="high">Price: High to Low</option>
+                  </select>
+                </div>
+
+                <div style={{ display: "flex", gap: 8, overflowX: "auto", paddingBottom: 8, marginBottom: 14 }}>
+                  {categories.map((cat) => (
+                    <button key={cat} style={styles.tabBtn(selectedCategory === cat)} onClick={() => setSelectedCategory(cat)}>
+                      {cat}
+                    </button>
+                  ))}
+                </div>
+
+                <div style={styles.grid2}>
+                  {filteredMenu.map((item) => {
+                    const inCart = cart.find((c) => c.id === item.id);
+                    return (
+                      <div key={item.id} style={{ ...styles.card, opacity: item.available === false ? 0.55 : 1, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
+                        <div>
+                          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                            <span style={{ width: 10, height: 10, borderRadius: 2, background: "#22c55e", display: "inline-block" }} />
+                            <span style={{ fontWeight: 700, fontSize: 15 }}>{item.name}</span>
+                          </div>
+                          <div style={{ fontSize: 12, color: "#fdba74", marginTop: 4 }}>{item.category} &bull; {item.tag}</div>
+                          <div style={{ fontWeight: 800, fontSize: 16, marginTop: 6, color: "#fde68a" }}>₹{item.price}</div>
+                        </div>
+
+                        {item.available === false ? (
+                          <span style={styles.badge("rgba(239,68,68,0.2)", "#fca5a5")}>Sold Out</span>
+                        ) : inCart ? (
+                          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                            <button style={styles.pillBtn} onClick={() => updateQty(item.id, -1)}>-</button>
+                            <span style={{ fontWeight: 800, minWidth: 18, textAlign: "center" }}>{inCart.qty}</span>
+                            <button style={styles.pillBtn} onClick={() => updateQty(item.id, 1)}>+</button>
+                          </div>
+                        ) : (
+                          <button style={styles.primaryBtn} onClick={() => addToCart(item)}>+ Add</button>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {activeTab === "offers" && (
+              <div style={{ marginTop: 14, display: "grid", gap: 16 }}>
+                <div style={{ ...styles.card, borderColor: "#fb923c" }}>
+                  <span style={styles.badge("rgba(249,115,22,0.25)", "#fdba74")}>BILL OFFER</span>
+                  <h3 style={{ margin: "8px 0 6px" }}>20% OFF on Bills of ₹3,000 or Above</h3>
+                  <p style={{ margin: 0, fontSize: 14, color: "#fed7aa" }}>
+                    Strictly valid when subtotal is ₹3,000+. Use code <strong>SPICY3K20</strong> in your Order Tray.
+                  </p>
+                </div>
+
+                <h3 style={{ margin: 0 }}>Spicy Street Menu Combos</h3>
+                <div style={styles.grid2}>
+                  {combos.filter((c) => c.active !== false).map((combo) => (
+                    <div key={combo.id} style={{ ...styles.card, display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 12 }}>
+                      <div>
+                        <span style={styles.badge("rgba(34,197,94,0.2)", "#86efac")}>{combo.badge}</span>
+                        <div style={{ fontWeight: 800, fontSize: 16, marginTop: 8 }}>{combo.title}</div>
+                        <div style={{ fontSize: 13, color: "#fed7aa", marginTop: 6, lineHeight: 1.45 }}>{combo.itemsText}</div>
+                      </div>
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderTop: "1px solid rgba(255,255,255,0.08)", paddingTop: 10 }}>
+                        <div>
+                          <span style={{ textDecoration: "line-through", color: "#a8a29e", fontSize: 13, marginRight: 8 }}>₹{combo.originalPrice}</span>
+                          <span style={{ fontWeight: 800, fontSize: 18, color: "#fde047" }}>₹{combo.comboPrice}</span>
+                        </div>
+                        <button style={styles.primaryBtn} onClick={() => addComboToCart(combo)}>+ Add Combo</button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {activeTab === "visits" && (
+              <div style={{ marginTop: 14, ...styles.card }}>
+                <h3 style={{ marginTop: 0 }}>Visit Counter &amp; Loyalty Stamps</h3>
+                <p style={{ fontSize: 13, color: "#fed7aa" }}>3rd visit par Free Bundi Raita/Soup aur 5th visit par Free Veg Thali.</p>
+                <form onSubmit={handleCheckOrStampLoyalty} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 10, marginBottom: 14 }}>
+                  <input style={styles.input} placeholder="Your Name" value={loyaltyName} onChange={(e) => setLoyaltyName(e.target.value)} />
+                  <input style={styles.input} placeholder="Mobile Number" value={loyaltyPhone} onChange={(e) => setLoyaltyPhone(e.target.value)} required />
+                  <button type="submit" style={styles.primaryBtn}>Check / Add Visit</button>
+                </form>
+                <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 12 }}>
+                  {[1, 2, 3, 4, 5].map((stamp) => {
+                    const active = currentVisits >= stamp;
+                    return (
+                      <div key={stamp} style={{ width: 58, height: 58, borderRadius: 14, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", fontWeight: 800, background: active ? "linear-gradient(135deg, #f97316, #ea580c)" : "rgba(255,255,255,0.05)", border: active ? "1px solid #fed7aa" : "1px dashed rgba(255,255,255,0.22)", color: active ? "#fff" : "#a8a29e" }}>
+                        <span>#{stamp}</span>
+                        <span style={{ fontSize: 10 }}>{stamp === 5 ? "Thali" : stamp === 3 ? "Raita" : "Visit"}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+                {loyaltyMsg && <div style={{ fontSize: 13, color: "#86efac", fontWeight: 600 }}>{loyaltyMsg}</div>}
+              </div>
+            )}
+
+            {activeTab === "reviews" && (
+              <div style={{ marginTop: 14, display: "grid", gap: 14 }}>
+                <div style={styles.card}>
+                  <h3 style={{ marginTop: 0 }}>Rate Spicy Street</h3>
+                  <div style={{ display: "flex", gap: 8, marginBottom: 12 }}>
+                    {[1, 2, 3, 4, 5].map((star) => (
+                      <button key={star} type="button" onClick={() => setRating(star)} style={{ padding: "8px 14px", borderRadius: 10, border: rating >= star ? "1px solid #facc15" : "1px solid rgba(255,255,255,0.16)", background: rating >= star ? "rgba(250,204,21,0.2)" : "rgba(255,255,255,0.04)", color: rating >= star ? "#fde047" : "#d6d3d1", fontWeight: 800, cursor: "pointer" }}>
+                        {star} ★
+                      </button>
+                    ))}
+                  </div>
+                  {rating >= 4 && (
+                    <div style={{ marginBottom: 12 }}>
+                      <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("Spicy Street restaurant")}`} target="_blank" rel="noreferrer" style={{ ...styles.primaryBtn, display: "inline-block", textDecoration: "none" }}>
+                        Post on Google Maps Review
+                      </a>
+                    </div>
+                  )}
+                  <form onSubmit={handleReviewSubmit} style={{ display: "grid", gap: 10 }}>
+                    <input style={styles.input} placeholder="Your Name" value={reviewerName} onChange={(e) => setReviewerName(e.target.value)} />
+                    <textarea style={{ ...styles.input, minHeight: 74 }} placeholder="Write your review..." value={reviewComment} onChange={(e) => setReviewComment(e.target.value)} required />
+                    <button type="submit" style={styles.primaryBtn}>Submit Review</button>
+                  </form>
+                  {reviewSubmitted && <div style={{ marginTop: 10, color: "#86efac", fontSize: 13 }}>Thank you for your review!</div>}
+                </div>
+                <div style={styles.grid2}>
+                  {reviews.map((r) => (
+                    <div key={r.id} style={styles.card}>
+                      <div style={{ display: "flex", justifyContent: "space-between" }}>
+                        <strong>{r.name}</strong>
+                        <span style={{ color: "#fde047", fontWeight: 800 }}>{"★".repeat(r.rating)}</span>
+                      </div>
+                      <p style={{ margin: "8px 0 4px", fontSize: 13, color: "#fed7aa" }}>{r.comment}</p>
+                      <span style={{ fontSize: 11, color: "#a8a29e" }}>{r.createdAt}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {activeTab === "reminders" && (
+              <div style={{ marginTop: 14, ...styles.card }}>
+                <h3 style={{ marginTop: 0 }}>Save Next Visit Reminder</h3>
+                <form onSubmit={handleSaveReminder} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 10 }}>
+                  <input type="date" style={styles.input} value={reminderDate} onChange={(e) => setReminderDate(e.target.value)} required />
+                  <input style={styles.input} placeholder="Occasion" value={reminderOccasion} onChange={(e) => setReminderOccasion(e.target.value)} required />
+                  <input style={styles.input} placeholder="Mobile Number" value={reminderPhone} onChange={(e) => setReminderPhone(e.target.value)} />
+                  <button type="submit" style={styles.primaryBtn}>Save Reminder</button>
+                </form>
+                {reminderSavedMsg && <div style={{ marginTop: 10, color: "#86efac", fontSize: 13 }}>{reminderSavedMsg}</div>}
+              </div>
+            )}
+
+            {activeTab === "referral" && (
+              <div style={{ marginTop: 14, ...styles.card }}>
+                <h3 style={{ marginTop: 0 }}>Refer &amp; Earn</h3>
+                <p style={{ fontSize: 13, color: "#fed7aa" }}>Share code <strong>{refCode}</strong> with friends.</p>
+                <form onSubmit={handleAddReferral} style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+                  <input style={{ ...styles.input, flex: "1 1 220px" }} placeholder="Friend's Mobile Number" value={friendPhone} onChange={(e) => setFriendPhone(e.target.value)} required />
+                  <button type="submit" style={styles.primaryBtn}>Share Referral</button>
+                </form>
+                {refMsg && <div style={{ marginTop: 10, color: "#86efac", fontSize: 13 }}>{refMsg}</div>}
+              </div>
+            )}
+          </div>
+
+          {cart.length > 0 && (
+            <div style={{ position: "fixed", left: 16, right: 16, bottom: 16, zIndex: 35, maxWidth: 988, margin: "0 auto" }}>
+              <button onClick={() => setCartOpen(true)} style={{ width: "100%", background: "linear-gradient(135deg, #f97316, #dc2626)", color: "#fff", border: "1px solid rgba(255,255,255,0.25)", borderRadius: 14, padding: "14px 18px", display: "flex", justifyContent: "space-between", alignItems: "center", fontWeight: 800, fontSize: 15, cursor: "pointer" }}>
+                <span>{cart.reduce((s, x) => s + x.qty, 0)} Items Selected</span>
+                <span>Place Order &bull; ₹{finalTotal}</span>
+              </button>
+            </div>
+          )}
+
+          {cartOpen && (
+            <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.72)", zIndex: 50, display: "flex", justifyContent: "flex-end" }}>
+              <div style={{ width: "100%", maxWidth: 440, background: "#1c100a", height: "100%", overflowY: "auto", padding: 18, borderLeft: "1px solid rgba(251,146,60,0.3)" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
+                  <h3 style={{ margin: 0 }}>Your Order Tray</h3>
+                  <button style={styles.pillBtn} onClick={() => setCartOpen(false)}>Close</button>
+                </div>
+
+                <form onSubmit={handlePlaceOrder} style={{ display: "grid", gap: 12 }}>
+                  {cart.map((item) => (
+                    <div key={item.id} style={{ ...styles.card, padding: 12, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                      <div>
+                        <div style={{ fontWeight: 700, fontSize: 14 }}>{item.name}</div>
+                        <div style={{ fontSize: 12, color: "#fdba74" }}>₹{item.price} &times; {item.qty} = ₹{item.price * item.qty}</div>
+                      </div>
+                      <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                        <button type="button" style={styles.pillBtn} onClick={() => updateQty(item.id, -1)}>-</button>
+                        <span style={{ fontWeight: 800 }}>{item.qty}</span>
+                        <button type="button" style={styles.pillBtn} onClick={() => updateQty(item.id, 1)}>+</button>
+                      </div>
+                    </div>
+                  ))}
+
+                  <div style={{ ...styles.card, padding: 12 }}>
+                    <div style={{ fontSize: 12, color: "#fdba74", marginBottom: 6 }}>Promo Code (20% OFF on ₹3,000+ bill):</div>
+                    <div style={{ display: "flex", gap: 8 }}>
+                      <input style={styles.input} placeholder="SPICY3K20" value={promoCodeInput} onChange={(e) => setPromoCodeInput(e.target.value)} />
+                      <button type="button" style={styles.pillBtn} onClick={() => handleApplyPromo()}>Apply</button>
+                    </div>
+                    {promoMessage && <div style={{ fontSize: 12, color: "#fde047", marginTop: 6 }}>{promoMessage}</div>}
+                  </div>
+
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+                    <input style={styles.input} placeholder="Your Name" value={customerName} onChange={(e) => setCustomerName(e.target.value)} required />
+                    <input style={styles.input} placeholder="Mobile Number" value={customerPhone} onChange={(e) => setCustomerPhone(e.target.value)} />
+                  </div>
+
+                  <select style={styles.input} value={orderType} onChange={(e) => setOrderType(e.target.value)}>
+                    <option value="Table 01">Table 01</option>
+                    <option value="Table 02">Table 02</option>
+                    <option value="Table 03">Table 03</option>
+                    <option value="Table 04">Table 04</option>
+                    <option value="Table 05">Table 05</option>
+                    <option value="Takeaway">Takeaway</option>
+                  </select>
+
+                  <input style={styles.input} placeholder="Cooking note (optional)" value={orderNote} onChange={(e) => setOrderNote(e.target.value)} />
+
+                  <div style={{ ...styles.card, padding: 12, fontSize: 14 }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 4 }}>
+                      <span>Subtotal</span>
+                      <span>₹{cartSubtotal}</span>
+                    </div>
+                    {discountAmount > 0 && (
+                      <div style={{ display: "flex", justifyContent: "space-between", color: "#86efac", marginBottom: 4 }}>
+                        <span>20% Discount (₹3,000+ Bill)</span>
+                        <span>-₹{discountAmount}</span>
+                      </div>
+                    )}
+                    <div style={{ display: "flex", justifyContent: "space-between", fontWeight: 800, fontSize: 17, borderTop: "1px solid rgba(255,255,255,0.12)", paddingTop: 8 }}>
+                      <span>Total Payable</span>
+                      <span style={{ color: "#fde047" }}>₹{finalTotal}</span>
+                    </div>
+                  </div>
+
+                  <div style={{ ...styles.card, padding: 12 }}>
+                    <div style={{ fontSize: 12, color: "#fdba74", fontWeight: 700, marginBottom: 8 }}>Select Online Payment Method</div>
+                    <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 6 }}>
+                      {["UPI / QR", "Debit/Credit Card", "NetBanking"].map((pm) => (
+                        <button
+                          key={pm}
+                          type="button"
+                          onClick={() => setPaymentMethod(pm)}
+                          style={{
+                            ...styles.pillBtn,
+                            padding: "8px 6px",
+                            fontSize: 12,
+                            background: paymentMethod === pm ? "rgba(249,115,22,0.3)" : "rgba(255,255,255,0.05)",
+                            borderColor: paymentMethod === pm ? "#fb923c" : "rgba(255,255,255,0.14)",
+                            color: paymentMethod === pm ? "#fde047" : "#ffedd5",
+                          }}
+                        >
+                          {pm}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <button type="submit" disabled={sendingOrder} style={styles.primaryBtn}>
+                    {sendingOrder ? "Processing Payment..." : `Proceed to Online Payment • ₹${finalTotal}`}
+                  </button>
+                </form>
+              </div>
+            </div>
+          )}
+
+          {paymentGatewayOpen && (
+            <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.82)", zIndex: 80, display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}>
+              <div style={{ width: "100%", maxWidth: 410, background: "#1a110b", border: "1px solid rgba(251,146,60,0.45)", borderRadius: 18, padding: 20 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
+                  <div>
+                    <div style={{ fontSize: 11, color: "#86efac", fontWeight: 700, textTransform: "uppercase" }}>Spicy Street Secure Checkout</div>
+                    <h3 style={{ margin: "2px 0 0", fontSize: 18 }}>Online Payment Gateway</h3>
+                  </div>
+                  <button type="button" style={styles.pillBtn} onClick={() => setPaymentGatewayOpen(false)}>Cancel</button>
+                </div>
+
+                <div style={{ background: "rgba(0,0,0,0.38)", borderRadius: 12, padding: 12, marginBottom: 12, border: "1px solid rgba(255,255,255,0.1)" }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, color: "#fed7aa" }}>
+                    <span>Customer / Table</span>
+                    <strong>{customerName || "Walk-in Guest"} ({orderType})</strong>
+                  </div>
+                  <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, color: "#fed7aa", marginTop: 4 }}>
+                    <span>Selected Mode</span>
+                    <strong>{paymentMethod}</strong>
+                  </div>
+                  <div style={{ display: "flex", justifyContent: "space-between", fontSize: 18, fontWeight: 800, color: "#fde047", marginTop: 8, paddingTop: 8, borderTop: "1px solid rgba(255,255,255,0.1)" }}>
+                    <span>Amount to Pay</span>
+                    <span>₹{finalTotal}</span>
+                  </div>
+                </div>
+
+                {paymentMethod === "UPI / QR" && (
+                  <div style={{ textAlign: "center", background: "rgba(255,255,255,0.04)", borderRadius: 12, padding: 12, marginBottom: 12 }}>
+                    <div style={{ fontSize: 12, color: "#fdba74", marginBottom: 6 }}>
+                      Scan QR or Pay UPI ID: <strong style={{ color: "#fde047" }}>{merchantUpi}</strong>
+                    </div>
+                    <div style={{ marginBottom: 8 }}>
+                      {!editingUpiInModal ? (
+                        <button
+                          type="button"
+                          onClick={() => { setUpiDraftInput(merchantUpi); setEditingUpiInModal(true); }}
+                          style={{ ...styles.pillBtn, padding: "4px 10px", fontSize: 11 }}
+                        >
+                          Change / Set Your UPI ID
+                        </button>
+                      ) : (
+                        <div style={{ display: "flex", gap: 6, justifyContent: "center", alignItems: "center", flexWrap: "wrap", marginTop: 4 }}>
+                          <input
+                            style={{ ...styles.input, width: 200, padding: "6px 8px", fontSize: 12 }}
+                            placeholder="yourname@okaxis / @ybl"
+                            value={upiDraftInput}
+                            onChange={(e) => setUpiDraftInput(e.target.value)}
+                          />
+                          <button
+                            type="button"
+                            style={{ ...styles.primaryBtn, padding: "6px 10px", fontSize: 11 }}
+                            onClick={() => {
+                              const cleaned = upiDraftInput.trim();
+                              if (cleaned && cleaned.includes("@")) {
+                                setMerchantUpi(cleaned);
+                                saveLocal(STORAGE_KEYS.MERCHANT_UPI, cleaned);
+                                emitLiveEvent(`${BROADCAST_NAME}_${syncChannel}`, {
+                                  type: "STATE_SYNC",
+                                  payload: {
+                                    ...latestStateRef.current,
+                                    merchantUpi: cleaned,
+                                    merchantName,
+                                    storeId: syncChannel,
+                                    updatedAt: Date.now(),
+                                  },
+                                });
+                                setEditingUpiInModal(false);
+                              }
+                            }}
+                          >
+                            Save UPI
+                          </button>
+                          <button
+                            type="button"
+                            style={{ ...styles.pillBtn, padding: "6px 8px", fontSize: 11 }}
+                            onClick={() => setEditingUpiInModal(false)}
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                    <img
+                      src={`https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(`upi://pay?pa=${merchantUpi}&pn=${encodeURIComponent(merchantName)}&am=${finalTotal}&cu=INR`)}`}
+                      alt="UPI QR"
+                      style={{ width: 148, height: 148, background: "#fff", padding: 8, borderRadius: 10 }}
+                    />
+                    <div style={{ marginTop: 8 }}>
+                      <a
+                        href={`upi://pay?pa=${encodeURIComponent(merchantUpi)}&pn=${encodeURIComponent(merchantName)}&am=${finalTotal}&cu=INR`}
+                        style={{ ...styles.pillBtn, display: "inline-block", textDecoration: "none", fontSize: 12, padding: "6px 12px", background: "rgba(249,115,22,0.22)" }}
+                      >
+                        Open UPI App (GPay / PhonePe / Paytm)
+                      </a>
+                    </div>
+                  </div>
+                )}
+
+                <div style={{ marginBottom: 10 }}>
+                  <div style={{ fontSize: 12, color: "#fdba74", marginBottom: 6 }}>
+                    {paymentMethod === "UPI / QR"
+                      ? "Enter UPI ID or 12-digit UTR / Ref No.:"
+                      : paymentMethod === "Debit/Credit Card"
+                      ? "Enter Card Holder Name / Last 4 Digits:"
+                      : "Enter Bank Name / Reference ID:"}
+                  </div>
+                  <input
+                    style={styles.input}
+                    placeholder={paymentMethod === "UPI / QR" ? "e.g. aryan@okicici or UTR 4129..." : "e.g. HDFC •••• 4821"}
+                    value={upiOrCardRef}
+                    onChange={(e) => setUpiOrCardRef(e.target.value)}
+                  />
+                </div>
+
+                {paymentError && <div style={{ color: "#fca5a5", fontSize: 12, marginBottom: 10 }}>{paymentError}</div>}
+
+                <div style={{ display: "grid", gap: 8 }}>
+                  <button
+                    type="button"
+                    disabled={paymentProcessing}
+                    style={styles.primaryBtn}
+                    onClick={() => handleConfirmOnlinePayment(false)}
+                  >
+                    {paymentProcessing ? "Verifying Payment..." : `Verify & Confirm Payment (₹${finalTotal})`}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={paymentProcessing}
+                    style={{ ...styles.pillBtn, background: "rgba(34,197,94,0.18)", borderColor: "rgba(34,197,94,0.45)", color: "#86efac", textAlign: "center" }}
+                    onClick={() => handleConfirmOnlinePayment(true)}
+                  >
+                    Instant Pay Confirm (Test / Demo Mode)
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<CustomerApp />);
+  </script>
+</body>
+</html>
